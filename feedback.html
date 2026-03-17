@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Feedback</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+background: #f5f9ff;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.feedback-container{
+background:white;
+padding:35px;
+width:400px;
+border-radius:10px;
+box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+}
+
+label{
+font-weight:bold;
+display:block;
+margin-top:10px;
+}
+
+input, textarea, select{
+width:100%;
+padding:10px;
+margin-top:5px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+textarea{
+height:100px;
+}
+
+button{
+margin-top:20px;
+width:100%;
+padding:12px;
+background:rgba(175,140,110,1);
+color:white;
+border:none;
+font-size:16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:rgb(229,197,168);
+}
+
+.success{
+margin-top:20px;
+background:#e8f5e8;
+padding:15px;
+border-radius:6px;
+display:none;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="feedback-container">
+
+<h1>Patient Feedback</h1>
+
+<form id="feedbackForm">
+
+<label>Patient Name</label>
+<input type="text" id="name" required>
+
+<label>Email</label>
+<input type="email" id="email" required>
+
+<label>Rating</label>
+<select id="rating" required>
+<option value="">Select Rating</option>
+<option>⭐ Excellent</option>
+<option>⭐ Good</option>
+<option>⭐ Average</option>
+<option>⭐ Poor</option>
+</select>
+
+<label>Feedback Message</label>
+<textarea id="message" required></textarea>
+
+<button type="submit">Submit Feedback</button>
+
+</form>
+
+<div id="successMsg" class="success">
+Thank you! Your feedback has been sent successfully.
+</div>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",function(){
+
+const PUBLIC_KEY="bR8EhwK6Z6mHJ0hzx";
+const SERVICE_ID="service_ya3absl";
+const TEMPLATE_ID="template_vo765ah";
+
+emailjs.init(PUBLIC_KEY);
+
+document.getElementById("feedbackForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+let name=document.getElementById("name").value;
+let email=document.getElementById("email").value;
+let rating=document.getElementById("rating").value;
+let message=document.getElementById("message").value;
+
+let params={
+name:name,
+email:email,
+rating:rating,
+message:message
+};
+
+emailjs.send(SERVICE_ID,TEMPLATE_ID,params)
+
+.then(function(){
+
+document.getElementById("successMsg").style.display="block";
+document.getElementById("feedbackForm").reset();
+
+})
+
+.catch(function(error){
+
+alert("Error sending feedback. Please try again.");
+console.log(error);
+
+});
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

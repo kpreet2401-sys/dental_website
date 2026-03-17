@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Appointment</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background: linear-gradient(135deg,#f5f9ff,#c3cfe2);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+margin:0;
+}
+
+.form-container{
+background:white;
+padding:40px;
+width:100%;
+max-width:450px;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+}
+
+label{
+font-weight:bold;
+display:block;
+margin-top:12px;
+}
+
+input,select,textarea{
+width:100%;
+padding:10px;
+margin-top:5px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+textarea{
+height:90px;
+}
+
+button{
+margin-top:20px;
+width:100%;
+padding:12px;
+background:#af8c6e;
+color:white;
+border:none;
+font-size:16px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#e5c5a8;
+}
+
+.loading{
+display:none;
+text-align:center;
+margin-top:15px;
+}
+
+.receipt{
+display:none;
+margin-top:25px;
+background:#e8f5e8;
+padding:25px;
+border-radius:10px;
+border:2px solid #4CAF50;
+}
+
+.success-message{
+background:#4CAF50;
+color:white;
+padding:10px;
+border-radius:6px;
+margin-bottom:15px;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+<h1>Book Appointment</h1>
+
+<form id="appointmentForm">
+
+<label>Patient Name</label>
+<input type="text" id="name" required>
+
+<label>Phone Number</label>
+<input type="tel" id="phone" required>
+
+<label>Email</label>
+<input type="email" id="email" required>
+
+<label>Appointment Date</label>
+<input type="date" id="date" required>
+
+<label>Appointment Time</label>
+<input type="time" id="time" required>
+
+<label>Treatment</label>
+<select id="treatment" required>
+<option value="">Select Treatment</option>
+<option>General Checkup</option>
+<option>Tooth Cleaning</option>
+<option>Root Canal</option>
+<option>Teeth Whitening</option>
+<option>Filling</option>
+<option>Extraction</option>
+</select>
+
+<label>Message</label>
+<textarea id="message"></textarea>
+
+<div class="loading" id="loading">
+Sending appointment...
+</div>
+
+<button type="submit" id="submitBtn">Confirm Appointment</button>
+
+</form>
+
+</div>
+
+<div id="receipt" class="receipt"></div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+const PUBLIC_KEY = "bR8EhwK6Z6mHJ0hzx";
+const SERVICE_ID = "service_ya3absl";
+const TEMPLATE_ID = "template_e7g14jg";
+
+emailjs.init(PUBLIC_KEY);
+
+document.getElementById("date").min = new Date().toISOString().split("T")[0];
+
+document.getElementById("appointmentForm").addEventListener("submit", function(e){
+
+e.preventDefault();
+
+let name = document.getElementById("name").value;
+let phone = document.getElementById("phone").value;
+let email = document.getElementById("email").value;
+let date = document.getElementById("date").value;
+let time = document.getElementById("time").value;
+let treatment = document.getElementById("treatment").value;
+let message = document.getElementById("message").value;
+
+const submitBtn = document.getElementById("submitBtn");
+const loading = document.getElementById("loading");
+
+submitBtn.disabled = true;
+submitBtn.innerText = "Sending...";
+loading.style.display = "block";
+
+let params = {
+name:name,
+phone:phone,
+email:email,
+date:date,
+time:time,
+treatment:treatment,
+message:message
+};
+
+emailjs.send(SERVICE_ID,TEMPLATE_ID,params)
+
+.then(function(){
+
+let receipt = document.getElementById("receipt");
+let formContainer = document.querySelector(".form-container");
+
+formContainer.style.display="none";
+receipt.style.display="block";
+
+receipt.innerHTML = `
+
+<h2>Appointment Confirmed</h2>
+
+<div class="success-message">
+Your appointment has been successfully booked.
+</div>
+
+<p><b>Name:</b> ${name}</p>
+<p><b>Phone:</b> ${phone}</p>
+<p><b>Email:</b> ${email}</p>
+<p><b>Date:</b> ${date}</p>
+<p><b>Time:</b> ${time}</p>
+<p><b>Treatment:</b> ${treatment}</p>
+<p><b>Message:</b> ${message}</p>
+
+`;
+
+})
+
+.catch(function(error){
+
+alert("Error sending appointment. Please try again.");
+console.log(error);
+
+submitBtn.disabled=false;
+submitBtn.innerText="Confirm Appointment";
+loading.style.display="none";
+
+});
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
